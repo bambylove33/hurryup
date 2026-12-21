@@ -597,12 +597,11 @@
     let dailyPlans = JSON.parse(localStorage.getItem('writer_board_plans')) || {};
     let dailyGoal = parseInt(localStorage.getItem('writer_board_daily_goal')) || 3000;
     let accounts = JSON.parse(localStorage.getItem('writer_board_accounts')) || [
-      { id: 'acc_1', name: '계정 1' },
-      { id: 'acc_2', name: '계정 2' }
+      { id: 'acc_1', name: '계정1' },
+      { id: 'acc_2', name: '계정2' }
     ];
     let purposes = JSON.parse(localStorage.getItem('writer_board_purposes')) || [
-      { id: 'pur_1', name: '상업 원고' },
-      { id: 'pur_2', name: '포타 연재' }
+      { id: 'pur_1', name: '포타' }
     ];
 
     let calDate = new Date();
@@ -1283,7 +1282,22 @@
       if (!confirm('모든 작품, 계획, 기록을 초기화할까요?')) return;
       localStorage.removeItem('writer_board_data');
       localStorage.removeItem('writer_board_plans');
-      projects = []; dailyPlans = {}; saveState();
+      localStorage.removeItem('writer_board_accounts');
+      localStorage.removeItem('writer_board_purposes');
+
+      projects = [];
+      dailyPlans = {};
+      accounts = [
+        { id: 'acc_1', name: '계정1' },
+        { id: 'acc_2', name: '계정2' }
+      ];
+      purposes = [
+        { id: 'pur_1', name: '포타' }
+      ];
+      activePurposeId = 'ALL';
+      activeAccountId = 'ALL';
+
+      saveState();
     }
     function initResizers() {
       const res = document.getElementById('resizer1');
