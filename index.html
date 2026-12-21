@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>워크스페이스</title>
+  <title>마감보드 · 워크스페이스</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -27,55 +27,64 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%;
+      width: 100%; height: 100vh;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
     }
 
     /* ---------- Header ---------- */
     header {
       background: var(--surface);
-      padding: 0.65rem 1.1rem;
+      padding: 0.45rem 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      gap: 0.6rem;
+      flex-shrink: 0;
+      height: 50px;
     }
-    .header-left { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 0.45rem; }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .header-left { display: flex; align-items: center; gap: 0.8rem; }
+    .brand { display: flex; align-items: center; gap: 0.4rem; }
+    .brand h1 { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand-tag {
       font-size: 0.65rem; font-weight: 700; color: var(--primary);
       background: var(--primary-soft); padding: 2px 6px; border-radius: 999px;
     }
     .header-clock {
-      font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
-      background: var(--surface-subtle); padding: 0.3rem 0.65rem;
+      font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);
+      background: var(--surface-subtle); padding: 0.25rem 0.6rem;
       border-radius: 6px; font-variant-numeric: tabular-nums;
     }
     .daily-goal-chip {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      font-size: 0.78rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.76rem; font-weight: 600;
       background: var(--success-soft); color: #047857;
-      border: 1px solid #a7f3d0; padding: 0.28rem 0.65rem; border-radius: 999px;
+      border: 1px solid #a7f3d0; padding: 0.22rem 0.65rem; border-radius: 999px;
       cursor: pointer; transition: 0.15s;
     }
-    .daily-goal-chip:hover { filter: brightness(0.97); }
     .daily-goal-chip.done { background: var(--success); color: white; border-color: var(--success); }
+    .header-mini-bar {
+      width: 60px; height: 6px; background: rgba(16,185,129,0.2); border-radius: 99px; overflow: hidden;
+    }
+    .daily-goal-chip.done .header-mini-bar { background: rgba(255,255,255,0.35); }
+    .header-mini-fill { height: 100%; background: var(--success); border-radius: 99px; }
+    .daily-goal-chip.done .header-mini-fill { background: white; }
 
-    .header-actions { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 0.3rem; align-items: center; }
 
     /* ---------- Buttons ---------- */
     .btn {
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text-secondary); padding: 0.34rem 0.65rem;
-      border-radius: 7px; cursor: pointer; font-size: 0.76rem; font-weight: 600;
+      color: var(--text-secondary); padding: 0.3rem 0.6rem;
+      border-radius: 6px; cursor: pointer; font-size: 0.74rem; font-weight: 600;
       display: inline-flex; align-items: center; gap: 4px; transition: 0.15s;
-      text-decoration: none;
+      text-decoration: none; white-space: nowrap;
     }
     .btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--text); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: white; }
@@ -85,65 +94,60 @@
     .btn-danger:hover { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ---------- Filter Bar (전체 / 원고 + 계정 스위치) ---------- */
+    /* ---------- Filter Bar (용도 + 계정 스위치) ---------- */
     .filter-bar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0.5rem 1.1rem;
+      padding: 0.38rem 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.8rem;
       overflow-x: auto;
-      font-size: 0.76rem;
+      flex-shrink: 0;
+      height: 44px;
     }
-    .chip-group { display: flex; gap: 0.35rem; align-items: center; }
-    .chip {
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text-secondary); padding: 0.28rem 0.75rem;
-      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-      cursor: pointer; white-space: nowrap; transition: 0.15s;
-    }
-    .chip:hover { background: var(--surface-subtle); }
-    .chip.active { background: var(--text); color: white; border-color: var(--text); }
-
-    /* 계정 스위치 */
-    .account-switch-wrap {
-      display: flex; align-items: center; gap: 0.45rem;
-      background: var(--surface-subtle); padding: 0.22rem 0.35rem;
+    .switch-wrap {
+      display: flex; align-items: center; gap: 0.3rem;
+      background: var(--surface-subtle); padding: 0.2rem 0.3rem;
       border-radius: 999px; border: 1px solid var(--border);
     }
-    .account-switch-btn {
+    .switch-btn {
       border: none; background: transparent;
-      color: var(--text-secondary); padding: 0.22rem 0.6rem;
-      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      color: var(--text-secondary); padding: 0.2rem 0.58rem;
+      border-radius: 999px; font-size: 0.73rem; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      transition: 0.15s;
+      transition: 0.15s; white-space: nowrap;
     }
-    .account-switch-btn.active {
+    .switch-btn:hover { color: var(--text); }
+    .switch-btn.active {
       background: var(--surface); color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08); font-weight: 700;
     }
-    .edit-account-icon {
-      font-size: 0.68rem; color: var(--text-muted); cursor: pointer;
-      padding: 1px 3px; border-radius: 4px;
+    .switch-btn.add-btn {
+      color: var(--primary-dark); padding: 0.2rem 0.5rem;
     }
-    .edit-account-icon:hover { background: var(--border); color: var(--text); }
+    .edit-icon {
+      font-size: 0.66rem; color: var(--text-muted); cursor: pointer;
+      padding: 1px 2px; border-radius: 3px;
+    }
+    .edit-icon:hover { background: var(--border); color: var(--text); }
 
     /* ---------- Main 2-Column Layout ---------- */
     .dashboard-layout {
       display: flex;
-      width: 100vw;
-      height: calc(100vh - 96px);
+      flex: 1;
+      width: 100%;
+      min-height: 0;
       overflow: hidden;
     }
     .panel {
       background: var(--surface);
       display: flex; flex-direction: column;
-      height: 100%; overflow: hidden;
+      height: 100%; min-height: 0; overflow: hidden;
     }
-    #panel1 { flex: 1.5; min-width: 360px; }
-    #panel2 { flex: 1; min-width: 320px; max-width: 520px; }
+    #panel1 { flex: 1.65; min-width: 420px; }
+    #panel2 { flex: 1; min-width: 340px; max-width: 520px; }
 
     .resizer {
       width: 5px; background: var(--border);
@@ -152,31 +156,47 @@
     .resizer:hover, .resizer.dragging { background: var(--primary); }
 
     .panel-header {
-      padding: 0.65rem 0.9rem;
+      padding: 0.5rem 0.85rem;
       border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center;
-      font-weight: 700; font-size: 0.88rem; background: var(--surface);
+      font-weight: 700; font-size: 0.86rem; background: var(--surface);
       flex-shrink: 0;
     }
-    .panel-body { padding: 0.8rem; overflow-y: auto; flex: 1; }
 
-    /* ---------- Calendar ---------- */
+    /* ---------- Calendar (Fit to 1080p height) ---------- */
+    .cal-body {
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 0.45rem;
+    }
     .cal-summary-bar {
       display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface-subtle); border-radius: 8px;
-      padding: 0.45rem 0.7rem; margin-bottom: 0.65rem; font-size: 0.78rem;
-      gap: 0.5rem; flex-wrap: wrap;
+      background: var(--surface-subtle); border-radius: 7px;
+      padding: 0.35rem 0.65rem; font-size: 0.75rem; flex-shrink: 0;
     }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-day-names {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; flex-shrink: 0;
+    }
     .cal-day-name {
-      text-align: center; font-size: 0.72rem; font-weight: 700;
-      color: var(--text-muted); padding: 4px 0;
+      text-align: center; font-size: 0.7rem; font-weight: 700;
+      color: var(--text-muted); padding: 2px 0;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
     }
     .cal-cell {
-      min-height: 104px; border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 6px; background: var(--surface);
       display: flex; flex-direction: column; gap: 3px;
-      cursor: pointer; transition: 0.12s; overflow: hidden;
+      cursor: pointer; transition: 0.12s; overflow: hidden; min-height: 0;
     }
     .cal-cell:hover { border-color: var(--primary); background: #fafcff; }
     .cal-cell.today { border: 1.5px solid var(--primary); background: var(--primary-soft); }
@@ -184,74 +204,96 @@
     .cal-cell.empty { border: none; background: transparent; cursor: default; }
     .cal-cell-top {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.74rem; font-weight: 700;
+      font-size: 0.72rem; font-weight: 700; flex-shrink: 0;
     }
     .cal-muscle {
-      font-size: 0.62rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      font-size: 0.6rem; font-weight: 700; font-variant-numeric: tabular-nums;
       color: var(--text-muted); padding: 1px 4px; border-radius: 4px;
       background: var(--surface-subtle);
     }
     .cal-muscle.partial { color: #b45309; background: #fef3c7; }
     .cal-muscle.done { color: #047857; background: #d1fae5; }
     .muscle-bar {
-      width: 100%; height: 3px; background: #e2e8f0; border-radius: 99px; overflow: hidden;
+      width: 100%; height: 4px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex-shrink: 0;
     }
-    .muscle-bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+    .muscle-bar-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.2s; }
     .muscle-bar-fill.done { background: var(--success); }
 
-    .cal-tags { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; max-height: 62px; }
+    .cal-tags { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; min-height: 0; }
     .cal-tag {
-      font-size: 0.64rem; font-weight: 600; padding: 2px 4px; border-radius: 4px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 0.62rem; font-weight: 600; padding: 1px 4px; border-radius: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
     }
     .cal-tag-due { color: white; }
     .cal-tag-plan { background: #f1f5f9; color: #334155; border-left: 2px solid var(--primary); }
     .cal-tag-plan.checked { text-decoration: line-through; opacity: 0.55; }
 
-    /* ---------- Project List & Timer ---------- */
+    /* ---------- Top Timer Section (Right Panel) ---------- */
+    .timer-card {
+      background: var(--primary-soft);
+      border-bottom: 1px solid #bfdbfe;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    .timer-top-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    }
+    .timer-top-row select {
+      flex: 1; font-size: 0.74rem; padding: 4px 6px;
+      border: 1px solid #bfdbfe; border-radius: 6px; background: white; outline: none;
+    }
+    .timer-main-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    }
+    .timer-display {
+      font-size: 1.55rem; font-weight: 800; letter-spacing: 0.02em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary-dark); font-variant-numeric: tabular-nums;
+      background: white; border: 1px solid #bfdbfe; border-radius: 8px;
+      padding: 0.25rem 0.7rem; flex: 1; text-align: center;
+    }
+    .timer-controls { display: flex; gap: 0.3rem; }
+    .timer-summary { font-size: 0.7rem; color: var(--text-secondary); }
+
+    /* ---------- Project List ---------- */
+    .list-section {
+      display: flex; flex-direction: column; flex: 1; min-height: 0;
+      padding: 0.6rem 0.75rem;
+    }
     .list-tabs {
       display: flex; background: var(--surface-subtle);
-      padding: 3px; border-radius: 8px; gap: 3px; margin-bottom: 0.6rem; flex-shrink: 0;
+      padding: 3px; border-radius: 8px; gap: 3px; margin-bottom: 0.5rem; flex-shrink: 0;
     }
     .list-tab-btn {
-      flex: 1; border: none; background: transparent; padding: 0.35rem;
-      font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);
+      flex: 1; border: none; background: transparent; padding: 0.3rem;
+      font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);
       border-radius: 6px; cursor: pointer;
     }
     .list-tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
 
+    #projectList { flex: 1; overflow-y: auto; padding-right: 2px; min-height: 0; }
+
     .project-card {
       border: 1px solid var(--border); border-left-width: 4px;
-      border-radius: var(--radius); padding: 0.75rem 0.85rem;
-      margin-bottom: 0.6rem; background: var(--surface);
-      display: flex; flex-direction: column; gap: 0.45rem;
+      border-radius: var(--radius); padding: 0.65rem 0.75rem;
+      margin-bottom: 0.5rem; background: var(--surface);
+      display: flex; flex-direction: column; gap: 0.4rem;
     }
     .project-card.done { opacity: 0.65; background: var(--bg); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
     .card-meta { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: center; }
-    .badge {
-      font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 5px;
-    }
+    .badge { font-size: 0.64rem; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
     .badge-solid { color: white; }
     .badge-soft { background: var(--surface-subtle); color: var(--text-secondary); }
-    .badge-commercial { background: #fef3c7; color: #b45309; }
-    .progress-wrap { width: 100%; height: 5px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 99px; }
+    .badge-purpose { background: #fef3c7; color: #b45309; }
 
-    .timer-section {
-      border-top: 1px solid var(--border);
-      background: var(--bg); padding: 0.8rem;
-      display: flex; flex-direction: column; gap: 0.45rem; flex-shrink: 0;
-    }
-    .timer-display {
-      font-size: 1.5rem; font-weight: 800; text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--text); background: var(--surface);
-      border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .timer-controls { display: flex; gap: 0.35rem; justify-content: center; }
-    .timer-summary { font-size: 0.72rem; color: var(--text-secondary); text-align: center; }
+    .progress-row { display: flex; align-items: center; gap: 0.5rem; }
+    .progress-wrap { flex: 1; height: 7px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+    .progress-pct { font-size: 0.7rem; font-weight: 800; color: var(--text); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
 
     /* ---------- Modals ---------- */
     .modal-overlay {
@@ -269,7 +311,7 @@
     .form-group { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.7rem; }
     .form-group label { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); }
     .form-group input, .form-group select {
-      padding: 0.48rem 0.6rem; border: 1px solid var(--border-strong);
+      padding: 0.46rem 0.6rem; border: 1px solid var(--border-strong);
       border-radius: 7px; font-size: 0.84rem; outline: none;
     }
     .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
@@ -294,8 +336,10 @@
     .history-table th { background: var(--bg); color: var(--text-secondary); font-weight: 700; }
 
     @media (max-width: 900px) {
-      .dashboard-layout { flex-direction: column; height: auto; overflow: visible; }
-      .panel { width: 100% !important; max-width: none !important; height: 520px; border-bottom: 1px solid var(--border); }
+      html, body { height: auto; overflow: auto; }
+      .dashboard-layout { flex-direction: column; overflow: visible; }
+      .panel { width: 100% !important; max-width: none !important; height: auto; border-bottom: 1px solid var(--border); }
+      .cal-cell { min-height: 78px; }
       .resizer { display: none; }
     }
   </style>
@@ -309,12 +353,13 @@
         <span class="brand-tag">워크스페이스</span>
       </div>
       <div class="header-clock" id="liveClock">0000-00-00 (월) 00:00:00</div>
-      <div class="daily-goal-chip" id="dailyGoalChip" onclick="editDailyGoal()" title="일일 목표 수정">
-        작성 <strong id="todayGoalStatus">0 / 5,000자</strong>
+      <div class="daily-goal-chip" id="dailyGoalChip" onclick="editDailyGoal()" title="클릭해서 일일 목표 수정">
+        <span id="todayGoalStatus">0 / 3,000자 (0%)</span>
+        <div class="header-mini-bar"><div class="header-mini-fill" id="todayGoalBar" style="width:0%"></div></div>
       </div>
     </div>
     <div class="header-actions">
-      <a href="https://postype.com" target="_blank" class="btn">P ↗</a>
+      <a href="https://postype.com" target="_blank" class="btn">포스타입 ↗</a>
       <button class="btn btn-soft" onclick="openHistoryModal()">작업 기록</button>
       <button class="btn" onclick="exportData()">백업</button>
       <button class="btn" onclick="importData()">복원</button>
@@ -323,14 +368,10 @@
     </div>
   </header>
 
-  <!-- 필터 바: 전체 / 원고 + 계정 스위치 -->
+  <!-- 필터 바: 커스텀 용도 스위치 + 커스텀 계정 스위치 -->
   <nav class="filter-bar">
-    <div class="chip-group">
-      <button class="chip active" id="filterAllBtn" onclick="setScopeFilter('전체')">전체</button>
-      <button class="chip" id="filterNovelBtn" onclick="setScopeFilter('원고')">원고</button>
-    </div>
-
-    <div class="account-switch-wrap" id="accountSwitchWrap"></div>
+    <div class="switch-wrap" id="purposeSwitchWrap"></div>
+    <div class="switch-wrap" id="accountSwitchWrap"></div>
   </nav>
 
   <main class="dashboard-layout">
@@ -339,15 +380,24 @@
       <div class="panel-header">
         <span id="calTitle">캘린더</span>
         <div style="display:flex; gap:0.3rem; align-items:center;">
-          <button class="btn" onclick="goToday()">오늘</button>
+          <button class="btn btn-soft" onclick="goToday()">오늘</button>
           <button class="btn" onclick="changeMonth(-1)">&lt;</button>
           <button class="btn" onclick="changeMonth(1)">&gt;</button>
         </div>
       </div>
-      <div class="panel-body">
+      <div class="cal-body">
         <div class="cal-summary-bar">
-          <span>날짜를 선택해 <strong>일일 집필 계획</strong>을 관리하세요.</span>
+          <span>날짜를 클릭해 <strong>일일 집필 계획</strong>을 관리하세요.</span>
           <span style="color:var(--text-secondary);">기본 목표: <strong id="calGoalDisplay" style="color:var(--primary-dark); cursor:pointer;" onclick="editDailyGoal()">3,000자</strong>/일</span>
+        </div>
+        <div class="cal-day-names">
+          <div class="cal-day-name">일</div>
+          <div class="cal-day-name">월</div>
+          <div class="cal-day-name">화</div>
+          <div class="cal-day-name">수</div>
+          <div class="cal-day-name">목</div>
+          <div class="cal-day-name">금</div>
+          <div class="cal-day-name">토</div>
         </div>
         <div class="cal-grid" id="calendarGrid"></div>
       </div>
@@ -355,34 +405,37 @@
 
     <div class="resizer" id="resizer1"></div>
 
-    <!-- 2단: 마감 목록 & 타이머 -->
+    <!-- 2단: 상단 타이머 + 마감 목록 -->
     <section class="panel" id="panel2">
+      <!-- 상단 배치된 작업 타이머 -->
+      <div class="timer-card">
+        <div class="timer-top-row">
+          <strong style="font-size:0.8rem; color:var(--primary-dark); white-space:nowrap;">⏱ 작업 타이머</strong>
+          <select id="timerProjSelect">
+            <option value="">작품 선택...</option>
+          </select>
+        </div>
+        <div class="timer-main-row">
+          <div class="timer-display" id="timerDisplay">00:00:00</div>
+          <div class="timer-controls">
+            <button class="btn btn-primary" id="btnTimerStart" onclick="startTimer()">시작</button>
+            <button class="btn" id="btnTimerPause" onclick="pauseTimer()" disabled>정지</button>
+            <button class="btn btn-danger" id="btnTimerStop" onclick="stopTimer()" disabled>기록</button>
+          </div>
+        </div>
+        <div class="timer-summary" id="timerSummary">작품을 선택하고 시작을 누르세요.</div>
+      </div>
+
       <div class="panel-header">
         <span>작품 · 마감 목록</span>
         <button class="btn btn-primary" onclick="openProjectModal()">+ 새 작품</button>
       </div>
-      <div class="panel-body" style="display:flex; flex-direction:column; gap:0.3rem; overflow:hidden; padding-bottom:0.5rem;">
+      <div class="list-section">
         <div class="list-tabs">
           <button class="list-tab-btn active" id="tabActive" onclick="switchListTab('active')">진행 중 (0)</button>
           <button class="list-tab-btn" id="tabCompleted" onclick="switchListTab('completed')">완료됨 (0)</button>
         </div>
-        <div id="projectList" style="flex:1; overflow-y:auto; padding-right:2px;"></div>
-      </div>
-
-      <div class="timer-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
-          <strong style="font-size:0.82rem;">⏱ 집필 타이머</strong>
-          <select id="timerProjSelect" style="font-size:0.75rem; padding:3px 6px; border:1px solid var(--border); border-radius:6px; max-width:210px; background:white;">
-            <option value="">작품 선택...</option>
-          </select>
-        </div>
-        <div class="timer-display" id="timerDisplay">00:00:00</div>
-        <div class="timer-controls">
-          <button class="btn btn-primary" id="btnTimerStart" onclick="startTimer()">시작</button>
-          <button class="btn" id="btnTimerPause" onclick="pauseTimer()" disabled>일시정지</button>
-          <button class="btn btn-danger" id="btnTimerStop" onclick="stopTimer()" disabled>종료 · 기록</button>
-        </div>
-        <div class="timer-summary" id="timerSummary">작품을 선택하고 시작하기</div>
+        <div id="projectList"></div>
       </div>
     </section>
   </main>
@@ -391,18 +444,18 @@
   <div class="modal-overlay" id="dayPlanModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="dayPlanTitle">날짜별 계획</h3>
+        <h3 id="dayPlanTitle">날짜별 집필 계획</h3>
         <button class="btn" onclick="closeDayPlanModal()">닫기</button>
       </div>
       <div id="dayPlanMuscleBox" style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:0.6rem 0.75rem; margin-bottom:0.8rem; font-size:0.82rem;"></div>
 
       <div class="form-group">
-        <label>오늘 일정</label>
+        <label>이날의 마감 일정</label>
         <div id="dayPlanDueList" style="font-size:0.8rem; color:var(--text-secondary);"></div>
       </div>
 
       <div class="form-group">
-        <label></label>계획 추가</label>
+        <label>집필 계획 추가</label>
         <div class="flex-row">
           <select id="newPlanProj" style="width:130px;"></select>
           <input type="text" id="newPlanText" placeholder="예: 3화 초고 2,500자" style="flex:1;">
@@ -424,17 +477,13 @@
 
       <div class="form-group">
         <label>작품 제목</label>
-        <input type="text" id="mTitle" placeholder="예: 상업 원고 A / 포타 연재작">
+        <input type="text" id="mTitle" placeholder="작품 제목 입력">
       </div>
 
       <div class="flex-row">
         <div class="form-group" style="flex:1;">
-          <label>구분</label>
-          <select id="mPurpose">
-            <option value="원고">원고 (상업)</option>
-            <option value="포타용">포타용</option>
-            <option value="개인/연습">개인/연습</option>
-          </select>
+          <label>용도 선택</label>
+          <select id="mPurpose"></select>
         </div>
         <div class="form-group" style="flex:1;">
           <label>계정 선택</label>
@@ -501,7 +550,7 @@
           <input type="date" id="mDueDate">
         </div>
         <div class="form-group" style="flex:1;">
-          <label>회차 목표 글자 수</label>
+          <label>목표 글자 수</label>
           <input type="number" id="mTargetChars" placeholder="예: 5500">
         </div>
       </div>
@@ -551,13 +600,17 @@
       { id: 'acc_1', name: '계정 1' },
       { id: 'acc_2', name: '계정 2' }
     ];
+    let purposes = JSON.parse(localStorage.getItem('writer_board_purposes')) || [
+      { id: 'pur_1', name: '상업 원고' },
+      { id: 'pur_2', name: '포타 연재' }
+    ];
 
     let calDate = new Date();
     let selectedDateStr = formatDateKey(new Date());
     let currentListTab = 'active';
 
-    let scopeFilter = '전체'; // '전체' | '원고'
-    let activeAccountId = 'ALL'; // 'ALL' | acc.id
+    let activePurposeId = 'ALL';
+    let activeAccountId = 'ALL';
 
     let timerInterval = null;
     let timerStartTime = 0;
@@ -581,6 +634,7 @@
       localStorage.setItem('writer_board_plans', JSON.stringify(dailyPlans));
       localStorage.setItem('writer_board_daily_goal', String(dailyGoal));
       localStorage.setItem('writer_board_accounts', JSON.stringify(accounts));
+      localStorage.setItem('writer_board_purposes', JSON.stringify(purposes));
       renderAll();
     }
 
@@ -596,11 +650,9 @@
     function isEpisodeType(type) {
       return type === '회차(자유형)' || type === '회차(주기형)' || type === '장편(자유형)' || type === '장편(주기형)';
     }
-
     function isRecurringType(type) {
       return type === '회차(주기형)' || type === '장편(주기형)';
     }
-
     function isProjectFinished(p) {
       if (p.isCompletedManual) return true;
       if (!isEpisodeType(p.type)) return !!p.isUploaded;
@@ -608,17 +660,20 @@
       return false;
     }
 
-    function getAccountName(accountId) {
-      const found = accounts.find(a => a.id === accountId);
-      return found ? found.name : (accountId || '미지정');
+    function getAccountName(idOrName) {
+      const found = accounts.find(a => a.id === idOrName);
+      return found ? found.name : (idOrName || '미지정');
+    }
+    function getPurposeName(idOrName) {
+      const found = purposes.find(x => x.id === idOrName);
+      return found ? found.name : (idOrName || '미지정');
     }
 
     function getFilteredProjects() {
       return projects.filter(p => {
-        const isNovel = p.purpose === '원고' || p.purpose === '상업 원고';
-        const matchScope = scopeFilter === '전체' || isNovel;
+        const matchPur = activePurposeId === 'ALL' || p.purposeId === activePurposeId || p.purpose === getPurposeName(activePurposeId);
         const matchAcc = activeAccountId === 'ALL' || p.accountId === activeAccountId || p.account === getAccountName(activeAccountId);
-        return matchScope && matchAcc;
+        return matchPur && matchAcc;
       });
     }
 
@@ -640,52 +695,88 @@
 
     function renderDailyGoalHeader() {
       const todaySum = getDateCharSum(formatDateKey(new Date()));
+      const pct = Math.min(100, Math.round((todaySum / dailyGoal) * 100 || 0));
       const chip = document.getElementById('dailyGoalChip');
-      document.getElementById('todayGoalStatus').innerText = `${todaySum.toLocaleString()} / ${dailyGoal.toLocaleString()}자`;
+      document.getElementById('todayGoalStatus').innerText = `${todaySum.toLocaleString()} / ${dailyGoal.toLocaleString()}자 (${pct}%)`;
+      document.getElementById('todayGoalBar').style.width = `${pct}%`;
       document.getElementById('calGoalDisplay').innerText = `${dailyGoal.toLocaleString()}자`;
       chip.classList.toggle('done', todaySum >= dailyGoal);
     }
 
-    function setScopeFilter(val) {
-      scopeFilter = val;
-      document.getElementById('filterAllBtn').classList.toggle('active', val === '전체');
-      document.getElementById('filterNovelBtn').classList.toggle('active', val === '원고');
-      renderAll();
-    }
-
     function renderFilters() {
-      const wrap = document.getElementById('accountSwitchWrap');
-      let html = `<button class="account-switch-btn ${activeAccountId === 'ALL' ? 'active' : ''}" onclick="setAccountSwitch('ALL')">전체 계정</button>`;
-      accounts.forEach(acc => {
-        html += `
-          <button class="account-switch-btn ${activeAccountId === acc.id ? 'active' : ''}" onclick="setAccountSwitch('${acc.id}')">
-            <span>${acc.name}</span>
-            <span class="edit-account-icon" title="계정명 수정" onclick="renameAccount(event, '${acc.id}')">✏️</span>
-          </button>
-        `;
+      // 용도 스위치
+      const pWrap = document.getElementById('purposeSwitchWrap');
+      let pHtml = `<button class="switch-btn ${activePurposeId === 'ALL' ? 'active' : ''}" onclick="setPurposeSwitch('ALL')">전체 용도</button>`;
+      purposes.forEach(pur => {
+        pHtml += `
+          <button class="switch-btn ${activePurposeId === pur.id ? 'active' : ''}" onclick="setPurposeSwitch('${pur.id}')">
+            <span>${pur.name}</span>
+            <span class="edit-icon" title="용도명 수정" onclick="renamePurpose(event, '${pur.id}')">✏️</span>
+          </button>`;
       });
-      wrap.innerHTML = html;
+      pHtml += `<button class="switch-btn add-btn" onclick="addPurpose()">+ 용도</button>`;
+      pWrap.innerHTML = pHtml;
+
+      // 계정 스위치
+      const aWrap = document.getElementById('accountSwitchWrap');
+      let aHtml = `<button class="switch-btn ${activeAccountId === 'ALL' ? 'active' : ''}" onclick="setAccountSwitch('ALL')">전체 계정</button>`;
+      accounts.forEach(acc => {
+        aHtml += `
+          <button class="switch-btn ${activeAccountId === acc.id ? 'active' : ''}" onclick="setAccountSwitch('${acc.id}')">
+            <span>${acc.name}</span>
+            <span class="edit-icon" title="계정명 수정" onclick="renameAccount(event, '${acc.id}')">✏️</span>
+          </button>`;
+      });
+      aHtml += `<button class="switch-btn add-btn" onclick="addAccount()">+ 계정</button>`;
+      aWrap.innerHTML = aHtml;
     }
 
-    function setAccountSwitch(accId) {
-      activeAccountId = accId;
-      renderAll();
+    function setPurposeSwitch(id) { activePurposeId = id; renderAll(); }
+    function addPurpose() {
+      const name = prompt('추가할 용도 이름을 입력하세요 (예: 외주, 단편집, 습작):');
+      if (name && name.trim()) {
+        purposes.push({ id: 'pur_' + Date.now(), name: name.trim() });
+        saveState();
+      }
     }
-
-    function renameAccount(e, accId) {
+    function renamePurpose(e, id) {
       e.stopPropagation();
-      const acc = accounts.find(a => a.id === accId);
-      if (!acc) return;
-      const newName = prompt('새 계정명을 입력하세요:', acc.name);
+      const target = purposes.find(x => x.id === id);
+      if (!target) return;
+      const newName = prompt('새 용도 이름을 입력하세요:', target.name);
       if (newName && newName.trim()) {
-        acc.name = newName.trim();
+        target.name = newName.trim();
+        saveState();
+      }
+    }
+
+    function setAccountSwitch(id) { activeAccountId = id; renderAll(); }
+    function addAccount() {
+      const name = prompt('추가할 계정 이름을 입력하세요 (예: 포타 부계, 출판사):');
+      if (name && name.trim()) {
+        accounts.push({ id: 'acc_' + Date.now(), name: name.trim() });
+        saveState();
+      }
+    }
+    function renameAccount(e, id) {
+      e.stopPropagation();
+      const target = accounts.find(x => x.id === id);
+      if (!target) return;
+      const newName = prompt('새 계정 이름을 입력하세요:', target.name);
+      if (newName && newName.trim()) {
+        target.name = newName.trim();
         saveState();
       }
     }
 
     /* ---------------- Calendar ---------------- */
     function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
-    function goToday() { calDate = new Date(); renderCalendar(); }
+    function goToday() {
+      const now = new Date();
+      calDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      selectedDateStr = formatDateKey(now);
+      renderCalendar();
+    }
 
     function renderCalendar() {
       const grid = document.getElementById('calendarGrid');
@@ -693,10 +784,6 @@
       const y = calDate.getFullYear();
       const m = calDate.getMonth();
       document.getElementById('calTitle').innerText = `${y}년 ${m + 1}월`;
-
-      ['일','월','화','수','목','금','토'].forEach(d => {
-        grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
-      });
 
       const firstDay = new Date(y, m, 1).getDay();
       const lastDate = new Date(y, m + 1, 0).getDate();
@@ -708,7 +795,8 @@
       for (let d = 1; d <= lastDate; d++) {
         const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const charSum = getDateCharSum(dateStr);
-        const pct = Math.min(100, (charSum / dailyGoal) * 100 || 0);
+        const rawPct = Math.round((charSum / dailyGoal) * 100 || 0);
+        const barPct = Math.min(100, rawPct);
         const muscleCls = charSum >= dailyGoal ? 'done' : (charSum > 0 ? 'partial' : '');
 
         let tagsHtml = '';
@@ -734,9 +822,9 @@
           <div class="cal-cell ${dateStr === todayStr ? 'today' : ''} ${dateStr === selectedDateStr ? 'selected' : ''}" onclick="openDayPlanModal('${dateStr}')">
             <div class="cal-cell-top">
               <span>${d}</span>
-              <span class="cal-muscle ${muscleCls}">${charSum.toLocaleString()}/${dailyGoal.toLocaleString()}</span>
+              <span class="cal-muscle ${muscleCls}">${charSum.toLocaleString()}자 · ${rawPct}%</span>
             </div>
-            <div class="muscle-bar"><div class="muscle-bar-fill ${charSum >= dailyGoal ? 'done' : ''}" style="width:${pct}%"></div></div>
+            <div class="muscle-bar"><div class="muscle-bar-fill ${charSum >= dailyGoal ? 'done' : ''}" style="width:${barPct}%"></div></div>
             <div class="cal-tags">${tagsHtml}</div>
           </div>
         `;
@@ -769,13 +857,12 @@
       document.getElementById('dayPlanModal').style.display = 'flex';
       renderCalendar();
     }
-
     function closeDayPlanModal() { document.getElementById('dayPlanModal').style.display = 'none'; }
 
     function renderDayPlanList() {
       const list = dailyPlans[selectedDateStr] || [];
       const container = document.getElementById('dayPlanList');
-      if (list.length === 0) {
+      if (!list.length) {
         container.innerHTML = '<div style="text-align:center; padding:1rem; font-size:0.8rem; color:var(--text-muted);">아직 등록된 집필 계획이 없습니다.</div>';
         return;
       }
@@ -788,11 +875,9 @@
               <span>${proj ? `<strong>[${proj.title}]</strong> ` : ''}${pl.text}</span>
             </label>
             <button class="btn btn-danger" onclick="deleteDayPlan('${pl.id}')">삭제</button>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
-
     function addDayPlan() {
       const text = document.getElementById('newPlanText').value.trim();
       const projId = document.getElementById('newPlanProj').value;
@@ -800,22 +885,16 @@
       if (!dailyPlans[selectedDateStr]) dailyPlans[selectedDateStr] = [];
       dailyPlans[selectedDateStr].push({ id: String(Date.now()), projId, text, done: false });
       document.getElementById('newPlanText').value = '';
-      saveState();
-      renderDayPlanList();
+      saveState(); renderDayPlanList();
     }
-
     function toggleDayPlan(id) {
-      const list = dailyPlans[selectedDateStr] || [];
-      const item = list.find(pl => pl.id === id);
+      const item = (dailyPlans[selectedDateStr] || []).find(pl => pl.id === id);
       if (item) item.done = !item.done;
-      saveState();
-      renderDayPlanList();
+      saveState(); renderDayPlanList();
     }
-
     function deleteDayPlan(id) {
       dailyPlans[selectedDateStr] = (dailyPlans[selectedDateStr] || []).filter(pl => pl.id !== id);
-      saveState();
-      renderDayPlanList();
+      saveState(); renderDayPlanList();
     }
 
     /* ---------------- Project List ---------------- */
@@ -838,7 +917,7 @@
       document.getElementById('tabCompleted').innerText = `완료됨 (${completedProjects.length})`;
 
       const list = currentListTab === 'active' ? activeProjects : completedProjects;
-      if (list.length === 0) {
+      if (!list.length) {
         container.innerHTML = `<div style="text-align:center; padding:2rem 1rem; font-size:0.82rem; color:var(--text-muted);">표시할 작품이 없습니다.</div>`;
         return;
       }
@@ -858,7 +937,8 @@
         const currentEp = p.currentEpisode || 1;
         const chars = (p.logs || []).filter(l => !isEpisodeType(p.type) || l.episode === currentEp).reduce((s, l) => s + l.chars, 0);
         const target = p.targetChars || 0;
-        const rate = target > 0 ? Math.min(100, (chars / target) * 100) : 0;
+        const rawRate = target > 0 ? Math.round((chars / target) * 100) : 0;
+        const barRate = Math.min(100, rawRate);
 
         let dday = '기한 없음';
         if (p.dueDate) {
@@ -867,8 +947,8 @@
           dday = diff === 0 ? 'D-Day' : (diff < 0 ? `D+${Math.abs(diff)}` : `D-${diff}`);
         }
 
-        const isNovel = p.purpose === '원고' || p.purpose === '상업 원고';
-        const epLabel = isRecurringType(p.type) ? ` ${currentEp}/${p.finalEpisode || '?'}화` : (isEpisodeType(p.type) ? ` ${currentEp}화` : '');
+        const epLabel = isRecurringType(p.type) ? `${currentEp}/${p.finalEpisode || '?'}화` : (isEpisodeType(p.type) ? `${currentEp}화` : '');
+        const purName = getPurposeName(p.purposeId || p.purpose);
         const accName = getAccountName(p.accountId || p.account);
 
         const card = document.createElement('div');
@@ -876,13 +956,13 @@
         card.style.borderLeftColor = p.color || '#3b82f6';
         card.innerHTML = `
           <div class="card-top">
-            <div style="display:flex; flex-direction:column; gap:3px;">
+            <div style="display:flex; flex-direction:column; gap:2px;">
               <div class="card-meta">
-                ${isNovel ? `<span class="badge badge-commercial">원고</span>` : ''}
+                <span class="badge badge-purpose">${purName}</span>
                 <span class="badge badge-soft">${accName}</span>
-                ${epLabel ? `<span class="badge badge-solid" style="background:${p.color || '#3b82f6'}">${epLabel.trim()}</span>` : ''}
+                ${epLabel ? `<span class="badge badge-solid" style="background:${p.color || '#3b82f6'}">${epLabel}</span>` : ''}
               </div>
-              <strong style="font-size:0.9rem;">${p.title}</strong>
+              <strong style="font-size:0.88rem;">${p.title}</strong>
             </div>
             ${currentListTab === 'active'
               ? `<label style="font-size:0.72rem; display:flex; align-items:center; gap:3px; cursor:pointer; white-space:nowrap;">
@@ -890,15 +970,17 @@
                  </label>`
               : `<span style="font-size:0.72rem; color:var(--success); font-weight:700;">완료됨</span>`}
           </div>
-          <div class="progress-wrap"><div class="progress-fill" style="width:${rate.toFixed(1)}%; background:${p.color || '#3b82f6'}"></div></div>
-          <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:var(--text-secondary);">
-            <span>${p.dueDate || '미정'} (${dday})</span>
-            <span>${chars.toLocaleString()} / ${target.toLocaleString()}자 (${rate.toFixed(0)}%)</span>
+          <div class="progress-row">
+            <div class="progress-wrap"><div class="progress-fill" style="width:${barRate}%; background:${rawRate >= 100 ? 'var(--success)' : (p.color || '#3b82f6')}"></div></div>
+            <span class="progress-pct">${rawRate}%</span>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:0.3rem;">
-            ${currentListTab === 'completed' ? `<button class="btn" onclick="restoreProject(${p.id})">복원</button>` : ''}
-            <button class="btn" onclick="openProjectModal(${p.id})">수정</button>
-            <button class="btn btn-danger" onclick="deleteProject(${p.id})">삭제</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:var(--text-secondary);">
+            <span>${p.dueDate || '미정'} (${dday}) · ${chars.toLocaleString()} / ${target.toLocaleString()}자</span>
+            <div style="display:flex; gap:0.25rem;">
+              ${currentListTab === 'completed' ? `<button class="btn" onclick="restoreProject(${p.id})">복원</button>` : ''}
+              <button class="btn" onclick="openProjectModal(${p.id})">수정</button>
+              <button class="btn btn-danger" onclick="deleteProject(${p.id})">삭제</button>
+            </div>
           </div>
         `;
         container.appendChild(card);
@@ -908,8 +990,7 @@
     /* ---------------- Project CRUD & Schedule ---------------- */
     function generateSchedule(startDateStr, startEp, finalEp, recurMode, recurDays, recurInterval, recurMonthDaysStr) {
       let schedule = [];
-      let sEp = parseInt(startEp) || 1;
-      let fEp = parseInt(finalEp) || sEp;
+      let sEp = parseInt(startEp) || 1, fEp = parseInt(finalEp) || sEp;
       let [sy, sm, sd] = startDateStr.split('-').map(Number);
       let curr = new Date(sy, sm - 1, sd);
       schedule.push({ episode: sEp, dueDate: formatDateKey(curr) });
@@ -951,13 +1032,15 @@
       document.getElementById('modalHead').innerText = id ? '작품 수정' : '새 작품 등록';
       document.querySelectorAll('.weekday-btn').forEach(b => b.classList.remove('active'));
 
+      const purSelect = document.getElementById('mPurpose');
+      purSelect.innerHTML = purposes.map(x => `<option value="${x.id}">${x.name}</option>`).join('');
       const accSelect = document.getElementById('mAccount');
       accSelect.innerHTML = accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
 
       if (id) {
         const p = projects.find(item => item.id === id);
         document.getElementById('mTitle').value = p.title;
-        document.getElementById('mPurpose').value = (p.purpose === '상업 원고' || p.purpose === '원고') ? '원고' : (p.purpose || '포타용');
+        purSelect.value = p.purposeId || purposes[0].id;
         accSelect.value = p.accountId || accounts[0].id;
         document.getElementById('mType').value = isRecurringType(p.type) ? '회차(주기형)' : (isEpisodeType(p.type) ? '회차(자유형)' : '단일 마감');
         document.getElementById('mEpisode').value = p.currentEpisode || 1;
@@ -974,7 +1057,7 @@
         });
       } else {
         document.getElementById('mTitle').value = '';
-        document.getElementById('mPurpose').value = '원고';
+        purSelect.value = activePurposeId !== 'ALL' ? activePurposeId : purposes[0].id;
         accSelect.value = activeAccountId !== 'ALL' ? activeAccountId : accounts[0].id;
         document.getElementById('mType').value = '회차(자유형)';
         document.getElementById('mEpisode').value = '1';
@@ -986,7 +1069,6 @@
       toggleTypeFields(); toggleRecurMode();
       document.getElementById('projectModal').style.display = 'flex';
     }
-
     function closeProjectModal() { document.getElementById('projectModal').style.display = 'none'; }
     function toggleTypeFields() {
       const t = document.getElementById('mType').value;
@@ -1004,11 +1086,10 @@
     function saveProject() {
       const id = document.getElementById('editProjId').value;
       const title = document.getElementById('mTitle').value.trim();
-      const purpose = document.getElementById('mPurpose').value;
+      const purposeId = document.getElementById('mPurpose').value;
       const accountId = document.getElementById('mAccount').value;
       const type = document.getElementById('mType').value;
-      const isEp = isEpisodeType(type);
-      const isRecur = isRecurringType(type);
+      const isEp = isEpisodeType(type), isRecur = isRecurringType(type);
       const currentEp = parseInt(document.getElementById('mEpisode').value) || 1;
       const finalEp = parseInt(document.getElementById('mFinalEpisode').value) || currentEp;
       const dueDate = document.getElementById('mDueDate').value;
@@ -1025,18 +1106,17 @@
       const schedule = isRecur ? generateSchedule(dueDate, currentEp, finalEp, recurMode, recurDays, recurInterval, recurMonthDays) : [];
       if (id) {
         const p = projects.find(item => String(item.id) === String(id));
-        Object.assign(p, { title, purpose, accountId, type, currentEpisode: isEp ? currentEp : null, finalEpisode: isRecur ? finalEp : null, dueDate, targetChars, color, recurMode, recurInterval, recurMonthDays, recurDays, schedule });
+        Object.assign(p, { title, purposeId, accountId, type, currentEpisode: isEp ? currentEp : null, finalEpisode: isRecur ? finalEp : null, dueDate, targetChars, color, recurMode, recurInterval, recurMonthDays, recurDays, schedule });
       } else {
         projects.push({
-          id: Date.now(), title, purpose, accountId, type,
+          id: Date.now(), title, purposeId, accountId, type,
           currentEpisode: isEp ? currentEp : null,
           finalEpisode: isRecur ? finalEp : null,
           dueDate, targetChars, color, recurMode, recurInterval, recurMonthDays, recurDays, schedule,
           isUploaded: false, isCompletedManual: false, logs: [], history: []
         });
       }
-      closeProjectModal();
-      saveState();
+      closeProjectModal(); saveState();
     }
 
     function toggleUpload(id) {
@@ -1048,8 +1128,7 @@
           if (isRecurringType(p.type) && p.finalEpisode && (p.currentEpisode || 1) >= p.finalEpisode) {
             p.isCompletedManual = true;
           } else if (confirm(`'${p.title}' ${p.currentEpisode}화를 완료 처리했습니다. 다음 회차(${nextEp}화)로 넘어갈까요?`)) {
-            p.currentEpisode = nextEp;
-            p.isUploaded = false;
+            p.currentEpisode = nextEp; p.isUploaded = false;
             if (isRecurringType(p.type) && p.schedule) {
               const s = p.schedule.find(x => x.episode === nextEp);
               if (s) p.dueDate = s.dueDate;
@@ -1057,25 +1136,20 @@
               const nd = prompt(`다음 회차(${nextEp}화) 마감일을 입력하세요 (YYYY-MM-DD):`, formatDateKey(new Date()));
               if (nd) p.dueDate = nd;
             }
-          } else {
-            p.isCompletedManual = true;
-          }
+          } else { p.isCompletedManual = true; }
           saveState();
         }, 120);
         return;
       }
       saveState();
     }
-
     function restoreProject(id) {
       const p = projects.find(item => item.id === id);
-      p.isUploaded = false; p.isCompletedManual = false;
-      saveState();
+      p.isUploaded = false; p.isCompletedManual = false; saveState();
     }
     function deleteProject(id) {
       if (!confirm('이 작품을 삭제할까요?')) return;
-      projects = projects.filter(item => item.id !== id);
-      saveState();
+      projects = projects.filter(item => item.id !== id); saveState();
     }
 
     /* ---------------- Timer & History ---------------- */
@@ -1088,14 +1162,12 @@
         ).join('');
       sel.value = prev;
     }
-
     function formatTime(sec) {
       return `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
     }
     function getElapsedSec() {
       return isTimerRunning ? Math.floor((timerAccumulatedMs + (Date.now() - timerStartTime)) / 1000) : Math.floor(timerAccumulatedMs / 1000);
     }
-
     function startTimer() {
       const projId = document.getElementById('timerProjSelect').value;
       if (!projId) return alert('집필할 작품을 먼저 선택하세요.');
@@ -1109,7 +1181,6 @@
       document.getElementById('timerSummary').innerText = `'${p.title}' 집필 중...`;
       timerInterval = setInterval(() => { document.getElementById('timerDisplay').innerText = formatTime(getElapsedSec()); }, 500);
     }
-
     function pauseTimer() {
       if (!isTimerRunning) return;
       clearInterval(timerInterval); isTimerRunning = false;
@@ -1118,7 +1189,6 @@
       document.getElementById('btnTimerPause').disabled = true;
       document.getElementById('timerSummary').innerText = '일시정지됨';
     }
-
     function stopTimer() {
       const projId = document.getElementById('timerProjSelect').value;
       if (!projId) return;
@@ -1129,8 +1199,7 @@
       const p = projects.find(x => String(x.id) === String(projId));
       const chars = parseInt(prompt(`'${p.title}' (${timeDesc}) 작성한 글자 수를 입력하세요:`, '0'));
       if (!isNaN(chars) && chars > 0) {
-        const now = new Date(), today = formatDateKey(now);
-        const ep = p.currentEpisode || 1;
+        const now = new Date(), today = formatDateKey(now), ep = p.currentEpisode || 1;
         if (!p.logs) p.logs = [];
         const ex = p.logs.find(l => l.date === today && (l.episode || 1) === ep);
         if (ex) ex.chars += chars; else p.logs.push({ date: today, episode: ep, chars });
@@ -1159,7 +1228,7 @@
         });
       });
       allLogs.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
-      tbody.innerHTML = allLogs.length === 0
+      tbody.innerHTML = !allLogs.length
         ? '<tr><td colspan="5" style="text-align:center; padding:1rem; color:var(--text-muted);">기록이 없습니다.</td></tr>'
         : allLogs.map(x => `
             <tr>
@@ -1182,9 +1251,9 @@
       }
     }
 
-    /* ---------------- Backup / Restore / Resizers ---------------- */
+    /* ---------------- Backup / Restore / Resizer ---------------- */
     function exportData() {
-      const payload = { version: 3, dailyGoal, dailyPlans, accounts, projects };
+      const payload = { version: 4, dailyGoal, dailyPlans, accounts, purposes, projects };
       const a = document.createElement('a');
       a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload));
       a.download = `마감보드_백업_${formatDateKey(new Date())}.json`;
@@ -1203,6 +1272,7 @@
             dailyPlans = parsed.dailyPlans || {};
             if (parsed.dailyGoal) dailyGoal = parsed.dailyGoal;
             if (parsed.accounts) accounts = parsed.accounts;
+            if (parsed.purposes) purposes = parsed.purposes;
           }
           saveState(); alert('백업 데이터를 복원했습니다.');
         } catch { alert('올바른 JSON 파일이 아닙니다.'); }
@@ -1213,8 +1283,7 @@
       if (!confirm('모든 작품, 계획, 기록을 초기화할까요?')) return;
       localStorage.removeItem('writer_board_data');
       localStorage.removeItem('writer_board_plans');
-      projects = []; dailyPlans = {};
-      saveState();
+      projects = []; dailyPlans = {}; saveState();
     }
     function initResizers() {
       const res = document.getElementById('resizer1');
@@ -1222,7 +1291,7 @@
       let sx = 0, sw = 0;
       const move = e => {
         const nw = sw + (e.clientX - sx);
-        if (nw >= 320 && nw < window.innerWidth - 320) {
+        if (nw >= 400 && nw < window.innerWidth - 360) {
           pan.style.flex = 'none';
           pan.style.width = `${nw}px`;
         }
